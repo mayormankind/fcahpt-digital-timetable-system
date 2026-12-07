@@ -1,6 +1,14 @@
+/* Live date and clock on the student home page.
+   Fixed in the improvement branch: the old version called setInterval
+   with no delay, so it ran as fast as the browser would let it and
+   rewrote the clock thousands of times a second. It now ticks once a
+   second, skips missing elements, and converts 0 and 12 correctly. */
 setInterval(() => {
-    var Xtime = document.querySelector("#time"),
-        date = new Date(),
+    var Xtime = document.querySelector("#time");
+    if (!Xtime) {
+        return;
+    }
+    var date = new Date(),
         hours = date.getHours(),
         minutes = date.getMinutes(),
         secs = date.getSeconds(),
@@ -8,23 +16,30 @@ setInterval(() => {
 
     if (hours >= 12) {
         meri = "PM";
-        hours = hours - 12;
+    }
+    var displayHour = hours % 12;
+    if (displayHour === 0) {
+        displayHour = 12;
     }
 
     if (minutes < 10) {
         minutes = "0" + minutes;
     }
-    if (hours < 10) {
-        hours = "0" + hours;
+    if (displayHour < 10) {
+        displayHour = "0" + displayHour;
     }
     if (secs < 10) {
         secs = "0" + secs;
     }
-    Xtime.textContent = hours + ":" + minutes + ":" + secs + " " + meri;
-});
+    Xtime.textContent = displayHour + ":" + minutes + ":" + secs + " " + meri;
+}, 1000);
+
 setInterval(() => {
-    var Xdate = document.querySelector("#date"),
-        date = new Date(),
+    var Xdate = document.querySelector("#date");
+    if (!Xdate) {
+        return;
+    }
+    var date = new Date(),
         day = date.getDay(),
         year = date.getFullYear(),
         datem = date.getDate(),
@@ -44,4 +59,4 @@ setInterval(() => {
     var monthArray = new Array("January","February","March","April","May","June","July","August","September","October","November","December");
 
         Xdate.textContent = dayArray[day] + " " + datem + suffix + " " + monthArray[month] + "," + " " + year;
-});
+}, 1000);

@@ -1,5 +1,13 @@
 <?php
-    // include 'conn/stud_loglg.php';
+// Student home page: pick a department and level, see today's timetable.
+// The form posts to individual.php. The last choice is remembered for
+// 30 days (session and cookie), so a returning student sees it
+// pre-selected and can jump straight to today's timetable.
+require_once 'conn/config.php';
+
+list($saved_dept, $saved_level) = remembered_choice();
+
+$error = isset($_GET['get_timetable']) ? (string) $_GET['get_timetable'] : '';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -8,8 +16,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
+    <title>FCAH&PT Timetable</title>
     <link rel="stylesheet" href="css/loginf.css">
+    <link rel="stylesheet" href="css/timetable.css">
     <link href="css/font-awesome.min.css" rel="stylesheet" />
 </head>
 
@@ -31,52 +40,39 @@
         </div>
 
         <div class="select-section">
+            <?php if ($error === 'emptyfield'): ?>
+                <p class="err">Please choose a department and a level.</p>
+            <?php elseif ($error === 'no_ttms'): ?>
+                <p class="err">There is no timetable for that department and level. Please choose another combination.</p>
+            <?php endif; ?>
+
+            <?php if ($saved_dept !== null && $saved_level !== null): ?>
+                <p class="last-choice">
+                    Your last timetable: <?php echo e(dept_name($saved_dept)); ?> <?php echo e($saved_level); ?>
+                    <a class="button-link" href="individual.php?dept=<?php echo e($saved_dept); ?>&amp;level=<?php echo e($saved_level); ?>">View today</a>
+                </p>
+            <?php endif; ?>
+
             <form action="individual.php" method="POST">
                 <div class="form">
-                    <select name="dept" id="select">
-                        <option selected disabled>select your department</option>
-                        <option value="comp">Computer Science</option>
-                        <option value="stat">Statistics</option>
-                        <option value="ahpt">Animal Health and Production Tech</option>
-                        <option value="vlt">Vetinary Laboratory Technology</option>
-                        <option value="slt">Science Laboratory Technology</option>
-                        <option value="fish">Fisheries Technology</option>
-                        <option value="ah">Animal Health (HND)</option>
-                        <option value="ap">Animal Production (HND)</option>
-                        <option value="ae">Agricultural Extension and Management (HND)</option>
+                    <label for="select">Department</label>
+                    <select name="dept" id="select" required>
+                        <?php echo dept_options($saved_dept); ?>
                     </select>
                 </div>
                 <div class="form">
-                    <select name="level" id="select2">
-                        <option selected disabled>select level</option>
-                        <option value="ND1">ND1</option>
-                        <option value="ND2">ND2</option>
-                        <option value="HND1">HND1</option>
-                        <option value="HND2">HND2</option>
+                    <label for="select2">Level</label>
+                    <select name="level" id="select2" required>
+                        <?php echo level_options($saved_level); ?>
                     </select>
                 </div>
                 <div align="center" class="form">
-                    <button name="get_timetable" type="submit"><b>SHOW TIMETABLE</b> </button>
+                    <button name="get_timetable" type="submit"><b>SHOW TIMETABLE</b></button>
                 </div>
             </form>
-            <?php
-                // if (!isset($_GET['get_timetable'])) {                  
-                // }
-                // else {
-                //      $act = $_GET['get_timetable'];
-                //     if ($act == 'emptyfield') {
-                //         echo "<p class='err'>One or both of the fields is empty*</p>";
-                //     }
-                //     elseif ($act == 'no_ttms') {
-                //         echo "<p class='err'>No corresponding timetable for the department and level selected. 
-                //         login again!</p>";                      
-                //     }
-                // }
-                
-            ?>
         </div>
     </div>
-    <div class="footer" >
+    <div class="footer">
         <p>powered by &copy; <span id="maker">FCAH&PT</span></p>
     </div>
 

@@ -1,215 +1,163 @@
+<?php
+// Full weekly timetable for one department and level.
+//
+// Accepts the choice by POST (from individual.php or the admin page) or
+// by GET (a bookmark or a link). If no choice is given, it shows the
+// picker instead of a blank page, which also fixes the plain
+// "GENERATE TIMETABLE" link on the admin page.
+//
+// The week is fetched with one prepared query and grouped by day in PHP.
+// The old version ran one query per day, built the table from string
+// concatenation and printed values unescaped. Monday to Friday are
+// always shown; Saturday is shown only when it has courses.
+require_once 'conn/config.php';
+require_once 'conn/connection.php';
+
+$dept = null;
+$level = null;
+$error = null;
+
+if (isset($_POST['dept']) || isset($_POST['level'])) {
+    $dept = normalise_dept(isset($_POST['dept']) ? $_POST['dept'] : '');
+    $level = normalise_level(isset($_POST['level']) ? $_POST['level'] : '');
+} elseif (isset($_GET['dept']) || isset($_GET['level'])) {
+    $dept = normalise_dept(isset($_GET['dept']) ? $_GET['dept'] : '');
+    $level = normalise_level(isset($_GET['level']) ? $_GET['level'] : '');
+}
+
+if ($dept === null || $level === null) {
+    $error = 'pick';
+} elseif ($dept === '' || $level === '' || !is_valid_dept($dept) || !is_valid_level($level)) {
+    $error = 'pick';
+} elseif (!has_timetable($dept, $level)) {
+    $error = 'no_timetable';
+}
+
+$week = [];
+if ($error === null) {
+    foreach (week_courses($connection, $dept, $level) as $course) {
+        $week[(int) $course['day']][] = $course;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>preview</title>
+    <title>Timetable preview</title>
     <link href="css/font-awesome.min.css" rel="stylesheet"/>
     <link rel="stylesheet" href="css/preview.css">
+    <link rel="stylesheet" href="css/timetable.css">
 </head>
 <body>
-    <div class="header">
+    <div class="header no-print">
         <h2 id="logo"><span>f</span>cah&pt <span>t</span>tms</h2>
-        <span id="span">           
-            <button onclick="window.print();">PRINT</button>
-            <a href="index.php">LOGOUT</a></li>
+        <span id="span">
+            <button type="button" onclick="window.print();">PRINT</button>
+            <a href="index.php">Home</a>
         </span>
     </div>
-    <div class="print" id = "print">
-    <div class = "for">
-        <?php
-            include 'conn/connection.php';
-
-            if (isset($_POST['dept']) && isset($_POST['level'])) {
-                if ($_POST['dept']=='comp') {
-                    $dept= "Computer Science Department";
+    <main class="tt-wrap">
+    <?php if ($error === 'pick'): ?>
+        <section class="empty-state">
+            <h1>Choose a timetable to preview</h1>
+            <p>Pick a department and a level to see the full weekly timetable.</p>
+            <form action="preview.php" method="POST" class="picker-form">
+                <div class="form">
+                    <label for="dept">Department</label>
+                    <select name="dept" id="dept" required>
+                        <?php echo dept_options(); ?>
+                    </select>
+                </div>
+                <div class="form">
+                    <label for="level">Level</label>
+                    <select name="level" id="level" required>
+                        <?php echo level_options(); ?>
+                    </select>
+                </div>
+                <div class="form">
+                    <button name="get_timetable" type="submit">Show timetable</button>
+                </div>
+            </form>
+        </section>
+    <?php elseif ($error === 'no_timetable'): ?>
+        <section class="empty-state">
+            <h1>No timetable for this combination</h1>
+            <p>There is no timetable for <?php echo e(dept_name($dept)); ?> <?php echo e($level); ?>. That programme does not run at that level.</p>
+            <p><a href="index.php">Choose another department and level</a></p>
+        </section>
+    <?php else: ?>
+        <div class="for">
+            <div class="main">
+                <h1>Timetable for <?php echo e(dept_name($dept)); ?> <?php echo e($level); ?></h1>
+            </div>
+        </div>
+        <div class="print" id="print">
+            <?php
+                $days_to_show = [1, 2, 3, 4, 5];
+                if (!empty($week[6])) {
+                    $days_to_show[] = 6;
                 }
-                elseif ($_POST['dept']=='stat') {
-                    $dept= "Statistics Department";
-                }elseif ($_POST['dept']=='ahpt') {
-                    $dept= "Animal Health And Production Technology";
-                }elseif ($_POST['dept']=='ah') {
-                    $dept= "Animal Health";
-                }elseif ($_POST['dept']=='ap') {
-                    $dept= "Animal Production";
-                }elseif ($_POST['dept']=='slt') {
-                    $dept= "Science And Laboratory Technology";
-                }elseif ($_POST['dept']=='vlt') {
-                    $dept= "Veterinary Laboratory Technology";
-                }elseif ($_POST['dept']=='ae') {
-                    $dept= "Agricultural Extention";
-                }elseif ($_POST['dept']=='fish') {
-                    $dept= "Fisheries Department";
-                }
-                $tt =  "<h1>Timetable for". " " .$dept. " " .$_POST['level']. " ";
-                echo "<div class= 'main' style ='text-align:center'><h1>$tt</h1></div>";
-            }
-        ?>
-    </div>
-    
-    <?php
-        
-        if (isset($_POST['get_timetable'])) {
-            $dept = $_POST['dept'];
-            $level = $_POST['level'];
-            $days = array('MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY');
-            $day = -1;
-            $f = "SELECT * FROM courses WHERE dept= '$dept' AND level = '$level' AND day='1' ";
-            $fff = mysqli_query($connection,$f);
-            $all_monday=mysqli_fetch_all($fff);
-            array_unshift($all_monday,"MONDAY");
-            $f = "SELECT * FROM courses WHERE dept= '$dept' AND level = '$level' AND day='2' ";
-            $fff = mysqli_query($connection,$f);
-            $all_tue=mysqli_fetch_all($fff);
-            array_unshift($all_tue,"TUESDAY");
-            $f = "SELECT * FROM courses WHERE dept= '$dept' AND level = '$level' AND day='3' ";
-            $fff = mysqli_query($connection,$f);
-            $all_wed=mysqli_fetch_all($fff);
-            array_unshift($all_wed,"WEDNESDAY");
-            $f = "SELECT * FROM courses WHERE dept= '$dept' AND level = '$level' AND day='4' ";
-            $fff = mysqli_query($connection,$f);
-            $all_thur=mysqli_fetch_all($fff);
-            array_unshift($all_thur,"THURSDAY");
-            $f = "SELECT * FROM courses WHERE dept= '$dept' AND level = '$level' AND day='5' ";
-            $fff = mysqli_query($connection,$f);
-            $all_fri=mysqli_fetch_all($fff);
-            array_unshift($all_fri,"FRIDAY");
-           $all_courses=[];
-           array_push($all_courses,$all_monday);
-           array_push($all_courses,$all_tue);
-           array_push($all_courses,$all_wed);
-           array_push($all_courses,$all_thur);
-           array_push($all_courses,$all_fri);
-           
-           $table_courses='';
-           $tue='';
-           $wed='';
-           $thur = '';
-           $fri = '';
-
-              for($i=0;$i<count($all_monday);$i++){
-                  if($i>0){
-                          $table_courses.="
-               
-                <td><span>".$all_monday[$i][2]."</span><br>
-                    <span>".$all_monday[$i][1]."</span><br>
-                    <span>".$all_monday[$i][6]."</span><br>
-                    <span>".$all_monday[$i][7].":00"."-".$all_monday[$i][8].":00"."</span><br></td>
-            
-               ";
-                  }
-            
-              }
-              for($i=0;$i<count($all_tue);$i++){
-                  if($i>0){
-                          $tue.="
-               
-                <td><span>".$all_tue[$i][2]."</span><br>
-                    <span>".$all_tue[$i][1]."</span><br>
-                    <span>".$all_tue[$i][6]."</span><br>
-                    <span>".$all_tue[$i][7].":00"."-".$all_tue[$i][8].":00"."</span><br></td>
-            
-               ";
-                  }
-            
-              }
-              for($i=0;$i<count($all_wed);$i++){
-                  if($i>0){
-                          $wed.="
-               
-                <td><span>".$all_wed[$i][2]."</span><br>
-                    <span>".$all_wed[$i][1]."</span><br>
-                    <span>".$all_wed[$i][6]."</span><br>
-                    <span>".$all_wed[$i][7].":00"."-".$all_wed[$i][8].":00"."</span><br></td>
-            
-               ";
-                  }
-            
-              }
-              for($i=0;$i<count($all_thur);$i++){
-                  if($i>0){
-                          $thur.="
-               
-                <td><span>".$all_thur[$i][2]."</span><br>
-                    <span>".$all_thur[$i][1]."</span><br>
-                    <span>".$all_thur[$i][6]."</span><br>
-                    <span>".$all_thur[$i][7].":00"."-".$all_thur[$i][8].":00"."</span><br></td>
-            
-               ";
-                  }
-            
-              }
-              for($i=0;$i<count($all_fri);$i++){
-                  if($i>0){
-                          $fri.="
-               
-                <td><span>".$all_fri[$i][2]."</span><br>
-                    <span>".$all_fri[$i][1]."</span><br>
-                    <span>".$all_fri[$i][6]."</span><br>
-                    <span>".$all_fri[$i][7].":00"."-".$all_fri[$i][8].":00"."</span><br></td>
-            
-               ";
-                  }            
-              }
-           
-        }     
-    ?><div class="tt">
-        <table class="table">
-            <tr>
-                <th width= "100">Weekdays</th>
-                <th width= "150">Course1</th>
-                <th width= "150">Course2</th>
-                <th width= "150">Course3</th>
-                <th width= "150">Course4</th>
-            </tr>
-            <tr>
-                <td>MONDAY</td>
-                <?php echo $table_courses ?>
-            </tr>
-            <tr>
-                <td>TUESDAY</td>
-                <?php echo $tue ?>
-            </tr>
-            <tr>
-                <td>WEDNESDAY</td>
-                <?php echo $wed ?>
-            </tr>
-            <tr>
-                <td>THURSDAY</td>
-                <?php echo $thur ?>
-            </tr>
-            <tr>
-                <td>FRIDAY</td>
-                <?php echo $fri ?>
-            </tr>
-           
-    </div>
-    </div>
-    <style>
-    table {
-    margin: auto;
-    font-family: arial, sans-serif;
-    border-collapse: collapse;
-    width: 97%;
- }
-
-td {
-    border: 2px solid black;
-    text-align: center;
-    padding: 8px;
-}
-th{
-    border: 2px solid black;
-    text-align: center;
-    padding: 8px;
-}
-</style>
-<script>
-    function print() {
-        let print = document.getElementById("print");
-            window.print;
-    }
-</script>
+            ?>
+            <div class="tt">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Day</th>
+                                <th scope="col">Time</th>
+                                <th scope="col">Course</th>
+                                <th scope="col">Venue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($days_to_show as $day_number): ?>
+                                <?php $day_courses = isset($week[$day_number]) ? $week[$day_number] : []; ?>
+                                <?php if (count($day_courses) === 0): ?>
+                                    <tr>
+                                        <th scope="row"><?php echo e(day_name($day_number)); ?></th>
+                                        <td colspan="3" class="no-class">No classes</td>
+                                    </tr>
+                                <?php else: ?>
+                                    <?php foreach ($day_courses as $index => $course): ?>
+                                        <tr>
+                                            <?php if ($index === 0): ?>
+                                                <th scope="row" rowspan="<?php echo count($day_courses); ?>"><?php echo e(day_name($day_number)); ?></th>
+                                            <?php endif; ?>
+                                            <td><?php echo e(format_range($course['start'], $course['end'])); ?></td>
+                                            <td><strong><?php echo e($course['course_code']); ?></strong><br><?php echo e($course['course_title']); ?></td>
+                                            <td><?php echo e($course['venue']); ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="week-cards" aria-label="Weekly timetable by day">
+                    <?php foreach ($days_to_show as $day_number): ?>
+                        <?php $day_courses = isset($week[$day_number]) ? $week[$day_number] : []; ?>
+                        <section class="day-card">
+                            <h2><?php echo e(day_name($day_number)); ?></h2>
+                            <?php if (count($day_courses) === 0): ?>
+                                <p class="no-class">No classes</p>
+                            <?php else: ?>
+                                <?php foreach ($day_courses as $course): ?>
+                                    <div class="day-course">
+                                        <span class="day-time"><?php echo e(format_range($course['start'], $course['end'])); ?></span>
+                                        <span class="course-title"><?php echo e($course['course_title']); ?></span>
+                                        <span><?php echo e($course['course_code']); ?> &middot; <?php echo e($course['venue']); ?></span>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </section>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+    </main>
 </body>
 </html>
