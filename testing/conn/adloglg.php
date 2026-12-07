@@ -2,11 +2,16 @@
 // Admin login handler. Included at the top of adminlogin.php, before any
 // HTML is sent, so it can redirect.
 //
-// The login table still stores passwords as plain text (as it did in the
-// original project). This file accepts the existing plain-text password,
-// and also accepts a password_hash() hash, so the password can be moved
-// to a hash later without changing the login flow. See the branch notes:
-// the stored password should be replaced with a hash as a follow-up.
+// The login table must store a password_hash() hash. Plain-text passwords
+// are no longer accepted here: the old plain-text value that used to ship
+// in testing/time_table.sql has been removed from the dump, and this file
+// only checks password_verify(). If you are setting the app up for the
+// first time, or you have just re-imported the dump, set the admin
+// password first with:
+//   php testing/conn/set-admin-password.php Admin1 <new-password>
+// Run that from the command line only, and pick a new password. Do not
+// reuse the password that used to be in the dump: it was public in the
+// repo history, so treat it as compromised.
 include 'connection.php';
 
 if (isset($_POST['submit'])) {
@@ -24,12 +29,8 @@ if (isset($_POST['submit'])) {
     mysqli_stmt_close($stmt);
 
     $ok = false;
-    if ($row !== null) {
-        if (password_verify($pass, (string) $row['password'])) {
-            $ok = true;
-        } elseif (hash_equals((string) $row['password'], $pass)) {
-            $ok = true;
-        }
+    if ($row !== null && password_verify($pass, (string) $row['password'])) {
+        $ok = true;
     }
 
     if (!$ok) {

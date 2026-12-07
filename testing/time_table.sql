@@ -7,6 +7,18 @@
 -- Server version: 10.1.38-MariaDB
 -- PHP Version: 7.3.2
 
+--
+-- Setup notes
+-- Import this file, then set the admin password before logging in:
+--   php testing/conn/set-admin-password.php Admin1 <new-password>
+-- Run that from the command line only. The login row below ships with an
+-- empty password field on purpose: there is no usable admin password
+-- until you set one. Pick a new password. Do not reuse the password that
+-- used to be in this file: it was public in the repo history, so treat
+-- it as compromised.
+-- Starting a new semester copies every row from `courses` into
+-- `courses_archive` (created below) and only then clears `courses`.
+
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET AUTOCOMMIT = 0;
 START TRANSACTION;
@@ -286,8 +298,10 @@ CREATE TABLE `login` (
 -- Dumping data for table `login`
 --
 
+-- The admin account ships with no usable password. Set one with the
+-- command in the setup notes at the top of this file before logging in.
 INSERT INTO `login` (`id`, `username`, `password`) VALUES
-(1, 'Admin1', 'pass1234');
+(1, 'Admin1', '');
 
 -- --------------------------------------------------------
 
@@ -311,6 +325,32 @@ INSERT INTO `notification` (`nid`, `heading`, `dept`, `level`, `msg_content`) VA
 (1, 'jhjchhcac', 'comp', 'ND1', 'This is it0o inform you that your scheduled 2:00 class has been shifted to 4:00'),
 (2, 'after party', 'comp', 'ND2', 'The students of the computer science department nd2 are inviting you to their after party.');
 
+--
+-- Table structure for table `courses_archive`
+--
+-- Past semesters live here. Starting a new semester
+-- (testing/conn/semester.php) copies every row from `courses` into this
+-- table with a semester label and a timestamp, and only then clears
+-- `courses`. Nothing is deleted without being archived first.
+--
+
+CREATE TABLE `courses_archive` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `original_id` int(11) NOT NULL,
+  `course_code` text NOT NULL,
+  `course_title` text NOT NULL,
+  `dept` text NOT NULL,
+  `level` text NOT NULL,
+  `day` int(11) NOT NULL,
+  `venue` text NOT NULL,
+  `start` int(11) NOT NULL,
+  `end` int(11) NOT NULL,
+  `semester` varchar(20) NOT NULL,
+  `archived_at` datetime NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+-- --------------------------------------------------------
 --
 -- Indexes for dumped tables
 --
