@@ -1,4 +1,4 @@
-# mak23 - Digital Timetable for FCAH&PT
+# FCAHPT Digital Timetable System
 
 A digital timetable system for FCAH&PT. It replaces a paper timetable with a live view students can check by department and level.
 
@@ -62,4 +62,4 @@ There is no SQL setup file in this repo, so the database and table need to be cr
 
 ## Status
 
-This is an early project from 2020. It is kept here as it was built, with the app code in `testing/`.
+This was my final year project for my Ordinary National Diploma (OND) in Computer Science in 2020. It is kept here as it was built, with the app code in `testing/`.
