@@ -44,6 +44,19 @@ if (isset($_GET['course_added'])) {
     $notice = 'That course could not be added. Check the department, level, day and times, and make sure the end time is after the start time.';
 } elseif (isset($_GET['delete']) && $_GET['delete'] === 'invalid') {
     $notice = 'That course could not be deleted.';
+} elseif (isset($_GET['semester_archived'])) {
+    $archived_count = isset($_GET['count']) ? (int) $_GET['count'] : 0;
+    $archived_semester = isset($_GET['semester']) ? (int) $_GET['semester'] : 0;
+    $notice = 'New semester started. ' . $archived_count . ' course'
+        . ($archived_count === 1 ? '' : 's')
+        . ' archived under Semester ' . $archived_semester
+        . '. The timetable is now empty and ready for the new semester.';
+} elseif (isset($_GET['semester']) && $_GET['semester'] === 'invalid') {
+    $notice = 'Please pick Semester 1 or Semester 2 before starting a new semester.';
+} elseif (isset($_GET['semester']) && $_GET['semester'] === 'empty') {
+    $notice = 'There are no courses to archive yet. The timetable is already empty.';
+} elseif (isset($_GET['semester']) && $_GET['semester'] === 'failed') {
+    $notice = 'The new semester could not be started. No courses were deleted. Please try again.';
 }
 ?>
 
@@ -179,11 +192,12 @@ if (isset($_GET['course_added'])) {
                 <h2 id="NewHead">Create New semester</h2>
             </div>
             <div class="form_conn">
-                <form action="conn/semester.php" method="POST" >
+                <form action="conn/semester.php" method="POST" onsubmit="return confirm('Start a new semester? All current courses will be archived and the timetable cleared.');">
+                    <?php echo csrf_field(); ?>
                     <div class="form">
                         <label class="label" for="semester">Semester Name</label>
-                        <select name="semester" id="semester">
-                            <option selected disabled>Select Semester</option>
+                        <select name="semester" id="semester" required>
+                            <option value="" selected disabled>Select Semester</option>
                             <option value="1">Semester 1</option>
                             <option value="2">Semester 2</option>
                         </select>

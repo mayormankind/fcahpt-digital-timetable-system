@@ -21,11 +21,12 @@
                     <h2 id="addHead">Create New semester</h2>
                 </div>
                 <div class="form_conn">
-                    <form action="conn/semester.php" method="POST">
+                    <form action="conn/semester.php" method="POST" onsubmit="return confirm('Start a new semester? All current courses will be archived and the timetable cleared.');">
+                        <?php echo csrf_field(); ?>
                         <div class="form">
-                            <label class="label" for="course_code">Semester Name</label>
-                            <select name="" id="">
-                            <option selected disabled>Select Semester</option>
+                            <label class="label" for="semester">Semester Name</label>
+                            <select name="semester" id="semester" required>
+                            <option value="" selected disabled>Select Semester</option>
                             <option value="1">Semester 1</option>
                             <option value="2">Semester 2</option>
                         </select>
