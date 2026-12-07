@@ -291,3 +291,81 @@ button:hover {
     font-size: 22px;
     margin: 25px;
 }
+
+/* Improvement branch: responsive additions. The rules above are
+   unchanged; these keep the admin table and modals usable on a phone. */
+.admin-notice {
+    background: #ffffff;
+    border-left: 4px solid #F25D29;
+    margin: 110px 60px 0;
+    padding: 12px 16px;
+    font-weight: bold;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    width: 100%;
+}
+
+#subjects {
+    min-width: 720px;
+}
+
+@media (max-width: 720px) {
+    .header {
+        position: static;
+        height: auto;
+        padding-bottom: 8px;
+    }
+
+    .header h2 {
+        position: static;
+        width: auto;
+        margin: 8px;
+    }
+
+    #span {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        margin: 8px;
+    }
+
+    .searchform {
+        margin-top: 16px;
+        height: auto;
+    }
+
+    .searchform input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .searchform button {
+        width: auto;
+        min-height: 48px;
+        margin-top: 8px;
+    }
+
+    #subjects {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .add_pg {
+        left: 4%;
+        top: 5%;
+        width: 92%;
+    }
+
+    .new_pg {
+        left: 4%;
+        top: 30%;
+        width: 92%;
+    }
+
+    .form button,
+    button {
+        min-height: 44px;
+    }
+}
