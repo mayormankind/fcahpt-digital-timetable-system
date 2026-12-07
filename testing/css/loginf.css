@@ -167,3 +167,75 @@ a {
   color: red;
 }
 /*# sourceMappingURL=loginf.css.map */
+/* Improvement branch: responsive additions. The rules above are
+   unchanged; these make the fixed 1000px layout fit a phone. */
+.content {
+    height: auto;
+    min-height: 480px;
+    padding-bottom: 24px;
+}
+
+.form label {
+    display: block;
+    text-align: left;
+    font-weight: bold;
+    margin: 12px 0 0;
+}
+
+.form button {
+    min-height: 48px;
+}
+
+@media (max-width: 720px) {
+    .header {
+        position: static;
+        height: auto;
+        flex-wrap: wrap;
+        padding: 8px 0;
+    }
+
+    .header h2 {
+        width: auto;
+        margin: 8px;
+    }
+
+    .header h3 {
+        position: static;
+        margin: 8px 16px 8px auto;
+    }
+
+    .content {
+        width: 94%;
+        margin-top: 16px;
+        min-height: 0;
+    }
+
+    .date {
+        margin-top: 24px;
+        height: auto;
+    }
+
+    #date {
+        font-size: 24px;
+        letter-spacing: 2px;
+    }
+
+    #time {
+        font-size: 22px;
+        letter-spacing: 2px;
+    }
+
+    .select-section {
+        width: 94%;
+        height: auto;
+    }
+
+    .form select,
+    #select2 {
+        width: 100%;
+    }
+
+    .footer {
+        position: static;
+    }
+}

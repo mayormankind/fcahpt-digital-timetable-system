@@ -1,0 +1,3 @@
+# Local database settings. Copy testing/conn/config.example.php to
+# testing/conn/config.local.php and fill in your own values.
+testing/conn/config.local.php

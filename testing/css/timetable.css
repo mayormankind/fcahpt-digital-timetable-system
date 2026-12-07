@@ -1,0 +1,307 @@
+/* Shared timetable styles for the student pages (index, individual,
+   preview). Mobile first, plain and fast: one accent colour, high
+   contrast, no gradients, no shadows for show, no animation. */
+
+:root {
+    --tt-orange: #F25D29;
+    --tt-bg: #d7e0e9;
+    --tt-ink: #222222;
+    --tt-muted: #555555;
+    --tt-black: #3b3b3b;
+    --tt-card: #ffffff;
+    --tt-line: #c9d2dc;
+}
+
+.tt-wrap {
+    box-sizing: border-box;
+    width: min(960px, 100%);
+    margin: 0 auto;
+    padding: 16px;
+    color: var(--tt-ink);
+}
+
+.tt-wrap a {
+    color: #b23a12;
+}
+
+.tt-today {
+    text-align: center;
+    color: var(--tt-muted);
+    margin: 8px 0 20px;
+}
+
+/* Forms: large tap targets, full width on phones. */
+.tt-wrap label,
+.select-section label {
+    display: block;
+    text-align: left;
+    font-weight: bold;
+    margin: 12px 0 6px;
+}
+
+.tt-wrap select,
+.tt-wrap input[type="text"],
+.tt-wrap textarea,
+.select-section select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--tt-line);
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+.tt-wrap button,
+.select-section button,
+.button-link {
+    box-sizing: border-box;
+    display: inline-block;
+    min-height: 48px;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.2;
+    color: #ffffff;
+    background: var(--tt-orange);
+    border: 1px solid var(--tt-orange);
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.tt-wrap button:hover,
+.select-section button:hover,
+.button-link:hover {
+    background: #c9481d;
+    border-color: #c9481d;
+}
+
+.tt-wrap :focus-visible,
+.select-section :focus-visible {
+    outline: 3px solid var(--tt-orange);
+    outline-offset: 2px;
+}
+
+.err {
+    color: #a11d1d;
+    font-weight: bold;
+}
+
+.last-choice {
+    background: #ffffff;
+    border: 1px solid var(--tt-line);
+    border-left: 4px solid var(--tt-orange);
+    border-radius: 6px;
+    padding: 12px;
+    text-align: left;
+}
+
+.last-choice .button-link {
+    margin-left: 8px;
+}
+
+/* Now and Next cards. */
+.next-card {
+    background: var(--tt-card);
+    border: 1px solid var(--tt-line);
+    border-top: 4px solid var(--tt-black);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px auto;
+    max-width: 560px;
+    text-align: center;
+}
+
+.next-card h2 {
+    margin: 0 0 8px;
+}
+
+.next-card span {
+    display: block;
+    margin: 6px 0;
+}
+
+.course-title {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.time-left {
+    font-weight: bold;
+    color: #b23a12;
+}
+
+.empty-state {
+    background: var(--tt-card);
+    border: 1px solid var(--tt-line);
+    border-radius: 8px;
+    padding: 24px 16px;
+    margin: 16px auto;
+    max-width: 560px;
+    text-align: center;
+}
+
+.empty-state h1 {
+    margin-top: 0;
+}
+
+.empty-state p {
+    color: var(--tt-muted);
+}
+
+/* Header choice on individual.php. */
+.header-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.header-choice .choice-label {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.header-choice .inline-form {
+    display: inline;
+}
+
+.header-choice button {
+    min-height: 40px;
+    padding: 8px 14px;
+}
+
+.change-link {
+    color: #ffffff;
+}
+
+/* Weekly timetable: day cards on phones, table on wider screens. */
+.week-cards {
+    display: grid;
+    gap: 12px;
+}
+
+.day-card {
+    background: var(--tt-card);
+    border: 1px solid var(--tt-line);
+    border-top: 4px solid var(--tt-orange);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.day-card h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.day-course {
+    border-top: 1px solid var(--tt-line);
+    padding: 10px 0;
+}
+
+.day-course span {
+    display: block;
+    margin: 2px 0;
+}
+
+.day-time {
+    font-weight: bold;
+}
+
+.no-class {
+    color: var(--tt-muted);
+}
+
+.table-wrap {
+    display: none;
+}
+
+.picker-form {
+    max-width: 480px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+@media (min-width: 720px) {
+    .week-cards {
+        display: none;
+    }
+
+    .table-wrap {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .table-wrap table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--tt-card);
+        font-size: 15px;
+    }
+
+    .table-wrap th,
+    .table-wrap td {
+        border: 1px solid var(--tt-black);
+        text-align: left;
+        padding: 10px;
+        vertical-align: top;
+    }
+
+    .table-wrap thead th {
+        background: var(--tt-black);
+        color: #ffffff;
+    }
+
+    /* The day column stays visible while the table scrolls sideways. */
+    .table-wrap tbody th {
+        position: sticky;
+        left: 0;
+        background: var(--tt-card);
+        white-space: nowrap;
+    }
+}
+
+/* Print: only the timetable itself, no header, buttons or picker. */
+@media print {
+    body {
+        background: #ffffff;
+    }
+
+    .no-print,
+    .header,
+    .week-cards,
+    .picker-form,
+    .tt-wrap button,
+    .button-link {
+        display: none !important;
+    }
+
+    .tt-wrap {
+        width: 100%;
+        padding: 0;
+    }
+
+    .table-wrap {
+        display: block;
+        overflow: visible;
+    }
+
+    .table-wrap table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table-wrap th,
+    .table-wrap td {
+        border: 1px solid #000000;
+        padding: 8px;
+        text-align: left;
+    }
+
+    .table-wrap tbody th {
+        position: static;
+    }
+}

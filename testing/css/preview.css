@@ -55,3 +55,37 @@ body{
     margin-left: 9px;
     margin-right: 10px;
 }
+
+/* Improvement branch: the weekly timetable table and day cards are
+   styled in timetable.css. These rules keep the preview header usable
+   on a phone and the heading readable. */
+.for h1 {
+    font-size: clamp(20px, 4vw, 28px);
+    padding: 0 12px;
+}
+
+@media (max-width: 720px) {
+    .header {
+        height: auto;
+        padding: 8px 0;
+    }
+
+    .header h2 {
+        position: static;
+        width: auto;
+        margin: 8px;
+    }
+
+    #span {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 8px;
+    }
+
+    #span button,
+    #span a {
+        min-height: 44px;
+    }
+}

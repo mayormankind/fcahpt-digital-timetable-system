@@ -83,11 +83,16 @@ header button {
 
 .course-info {
   background-color: #f25f2959;
-  width: 400px;
+  width: min(400px, 92%);
   margin: auto;
   padding: 20px;
   border-top-left-radius: 6px;
   border-bottom-right-radius: 6px;
+}
+
+/* Improvement branch: the "now" card stands out from the rest. */
+.course-info.is-now {
+  border: 2px solid #F25D29;
 }
 
 .upcoming-courses {
@@ -97,23 +102,30 @@ header button {
 }
 
 .upcoming-course {
-  margin: 3em 0;
+  margin: 1.5em 0;
   display: -ms-grid;
   display: grid;
   -ms-grid-columns: (1fr)[3];
-      grid-template-columns: repeat(3, 1fr);
-  row-gap: 3em;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
 }
 
 .course {
   background: whitesmoke;
-  width: 250px;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
   text-align: center;
   padding: 20px;
   border-radius: 10px;
   border-top: 5px solid #c5c3c3;
   -webkit-transition: .5s ease;
   transition: .5s ease;
+}
+
+/* Improvement branch: the course in session stands out in the list. */
+.course.is-now {
+  border-top: 5px solid #F25D29;
 }
 
 .course:hover {
@@ -134,18 +146,18 @@ footer span {
   color: #e68e46;
 }
 
+/* Improvement branch: the old rule pushed this box 900px to the right,
+   off the screen on most displays. It is now centred like the rest. */
 .msg {
   background: rgba(255, 255, 255, 0.6);
-  height: 180px;
-  margin: 10px 40px;
-  width: 500px;
+  height: auto;
+  margin: 10px auto;
+  width: min(500px, 92%);
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
   padding: 10px 10px;
-  position: relative;
-  top: 10px;
-  left: 900px;
+  position: static;
   -webkit-box-align: center;
       -ms-flex-align: center;
           align-items: center;

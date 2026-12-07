@@ -46,6 +46,9 @@ All of the app code lives in the `testing/` folder. The root only holds this REA
 - `testing/adminlogin.php` - admin login
 - `testing/notification.php` - send a notice to a department and level
 - `testing/conn/` - database connection and form handling
+- `testing/conn/semester.php` - start a new semester: archives the current courses into `courses_archive`, then clears the timetable
+- `testing/conn/set-admin-password.php` - command-line tool to set the admin password
+- `testing/time_table.sql` - database setup: `courses`, `login`, `notification` and `courses_archive` tables
 - `testing/css/` - stylesheets
 - `testing/javascript/` - live clock and form scripts
 - `testing/img/` - images
@@ -54,11 +57,14 @@ All of the app code lives in the `testing/` folder. The root only holds this REA
 
 1. Serve the `testing/` folder with PHP and MySQL, for example with XAMPP.
 2. Create a MySQL database named `time_table`.
-3. Create a `courses` table with these fields: course_code, course_title, dept, level, day, venue, start and end.
-4. Update the database connection in `testing/conn/connection.php` if your MySQL login is different from the local default used in the code.
-5. Open `testing/index.php` in a browser.
+3. Import `testing/time_table.sql` into it. That creates the `courses`, `login`, `notification` and `courses_archive` tables, with the sample timetable.
+4. Set the admin password from the command line, from the repo root: `php testing/conn/set-admin-password.php Admin1 <new-password>`. There is no usable admin password until you do this. Pick a new password.
+5. Update the database connection if your MySQL login is different from the local default. Set the `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` environment variables, or copy `testing/conn/config.example.php` to `testing/conn/config.local.php` and fill in your values.
+6. Open `testing/index.php` in a browser.
 
-There is no SQL setup file in this repo, so the database and table need to be created by hand from the fields above.
+## Starting a new semester
+
+From the admin page, pick Semester 1 or Semester 2 and confirm. That copies every current course into `courses_archive` with the semester label and a timestamp, and only then clears the timetable so the new semester starts empty. Archived courses are never deleted.
 
 ## Status
 
